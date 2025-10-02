@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>simulator</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Simulator Panggilan Hormat</title>
+<style>
+  :root{
+    --bg:#0b0b0c;/* gelap mesra skrin */
+    --card:#15161a;
+    --muted:#1e2026;
+    --text:#e9eaee;
+    --sub:#b6b9c3;
+    --ok:#22c55e;
+    --warn:#f59e0b;
+    --err:#ef4444;
+    --brand:#ffd33d; /* aksen kuning */
+    --brand-2:#ffb300;
+    --border:#2a2d36;
+    --shadow:0 10px 30px rgba(0,0,0,.35);
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; font:16px/1.5 system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    color:var(--text); background:radial-gradient(1200px 600px at 80% -10%, #1a1b20 0%, #0b0b0c 60%);
+  }
+  .wrap{max-width:1100px;margin:0 auto;padding:24px}
+  header{
+    display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:space-between;margin-bottom:16px
+  }
+  .title{display:flex;gap:12px;align-items:center}
+  .logo{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--brand),var(--brand-2));display:grid;place-items:center;color:#111;font-weight:800;box-shadow:var(--shadow)}
+  h1{font-size:1.375rem;margin:0}
+  .badge{font-size:.8rem;color:#111;background:linear-gradient(135deg,var(--brand),var(--brand-2));padding:6px 12px;border-radius:999px;font-weight:700}
+  .bar{height:10px;background:var(--muted);border-radius:999px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--border)}
+  .bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brand),var(--brand-2));transition:width .4s ease}
+  .grid{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}
+  @media (max-width:900px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .card .head{padding:16px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+  .card .body{padding:18px}
+  .muted{color:var(--sub)}
+  .qtext{font-size:1.05rem}
+  .options{display:grid;gap:12px;margin-top:14px}
+  button.opt{border:1px solid var(--border);background:linear-gradient(180deg,#191b20,#14161a);padding:14px;border-radius:12px;color:var(--text);text-align:left;cursor:pointer;transition:transform .05s ease,border-color .2s ease,background .2s ease}
+  button.opt:hover{border-color:#3a3f4c}
+  button.opt:active{transform:translateY(1px)}
+  button.opt[disabled]{opacity:.6;cursor:not-allowed}
+  .opt .small{display:block;font-size:.82rem;color:var(--sub)}
+  .opt.ok{border-color:rgba(34,197,94,.7);box-shadow:0 0 0 2px rgba(34,197,94,.15) inset}
+  .opt.err{border-color:rgba(239,68,68,.7);box-shadow:0 0 0 2px rgba(239,68,68,.1) inset}
+  .controls{display:flex;gap:10px;margin-top:16px}
+  .btn{border:1px solid var(--border);background:linear-gradient(180deg,#1b1d22,#15171b);padding:10px 14px;border-radius:12px;color:var(--text);cursor:pointer}
+  .btn.primary{background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#111;border-color:#000;font-weight:800}
+  .btn.ghost{background:transparent}
+  .btn[disabled]{opacity:.5;cursor:not-allowed}
+  .pill{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;background:#121318;border:1px solid var(--border);font-size:.85rem}
+  .stack{display:flex;flex-wrap:wrap;gap:8px}
+  /* Correction sheet */
+  .sheet{position:fixed;inset:0;display:none;place-items:center;background:rgba(0,0,0,.55);backdrop-filter:blur(4px)}
+  .sheet.active{display:grid}
+  .sheet .panel{width:min(720px,92vw);background:var(--card);border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow)}
+  .sheet .panel .ph{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+  .sheet .panel .pb{padding:18px 20px}
+  .kudos{display:flex;gap:8px;align-items:center}
+  .kudos .dot{width:10px;height:10px;border-radius:999px}
+  .kudos.ok .dot{background:var(--ok)}
+  .kudos.err .dot{background:var(--err)}
+  .kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;padding:.25rem .45rem;border:1px solid var(--border);border-radius:6px;background:#101216;color:var(--sub)}
+  /* Right rail */
+  .rail .body{display:grid;gap:12px}
+  .stat{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:12px;background:linear-gradient(180deg,#14161a,#131419);border:1px solid var(--border)}
+  .stat strong{font-size:1.1rem}
+  .bar-mini{height:8px;background:var(--muted);border-radius:999px;overflow:hidden}
+  .bar-mini>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ok),#58e);transition:width .4s ease}
+  details.guide{border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:linear-gradient(180deg,#121318,#101216)}
+  details.guide summary{cursor:pointer}
+  .legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:10px}
+  .legend .pill{font-size:.78rem}
+  .footer{margin-top:22px;color:var(--sub);font-size:.85rem;text-align:center}
+  /* Results */
+  .results{display:none}
+  .results.active{display:block}
+  .results .kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  @media (max-width:700px){.results .kpi{grid-template-columns:1fr}}
+  .tile{padding:14px;border:1px solid var(--border);border-radius:14px;background:linear-gradient(180deg,#14161a,#101216)}
+  .barchart{display:grid;gap:8px;margin-top:12px}
+  .row{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:center}
+  .meter{height:10px;background:var(--muted);border-radius:999px;overflow:hidden}
+  .meter>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brand),var(--brand-2));transition:width .6s}
+  .tag{display:inline-block;padding:2px 8px;border-radius:999px;border:1px solid var(--border);background:#101216;color:var(--sub);font-size:.78rem}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="title">
+        <div class="logo" aria-hidden="true">SH</div>
+        <div>
+          <h1>Simulator Panggilan Hormat</h1>
+          <div class="muted">Kuiz senario dengan pembetulan segera (branching).</div>
+        </div>
+      </div>
+      <div class="stack">
+        <span class="pill"><strong id="progressLabel">0/0</strong> siap</span>
+        <span class="pill">Masa: <span id="timer">00:00</span></span>
+        <button class="btn" id="resetBtn" title="Mula semula">Reset</button>
+      </div>
+    </header>
+
+    <div class="bar" aria-label="Kemajuan"><i id="bar"></i></div>
+
+    <main class="grid" style="margin-top:16px">
+      <section class="card">
+        <div class="head">
+          <strong id="qtitle">Soalan</strong>
+          <span class="tag" id="qtag">Senario</span>
+        </div>
+        <div class="body">
+          <div class="qtext" id="qtext">—</div>
+          <div class="options" id="options"></div>
+          <div class="controls">
+            <button class="btn primary" id="nextBtn" disabled>Soalan seterusnya →</button>
+            <button class="btn ghost" id="glossBtn" aria-expanded="false">Panduan gelaran</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="card rail">
+        <div class="head"><strong>Papan Ringkas</strong><span class="muted">masa nyata</span></div>
+        <div class="body">
+          <div class="stat"><span>Skor</span><strong id="score">0</strong></div>
+          <div class="stat" title="Kadar ketepatan"><span>Ketepatan</span>
+            <div style="flex:1;display:grid;gap:6px">
+              <div class="bar-mini"><i id="accBar"></i></div>
+              <small class="muted" id="accLabel">0%</small>
+            </div>
+          </div>
+          <details class="guide" id="glossary">
+            <summary><strong>Panduan ringkas gelaran</strong></summary>
+            <div style="margin-top:10px">
+              <div class="legend">
+                <span class="pill">YAB — PM/TPM/MB/KM</span>
+                <span class="pill">YB — Menteri/TPM?/MP/ADUN</span>
+                <span class="pill">YBSenator — Senator</span>
+                <span class="pill">TYT — Yang di-Pertua Negeri</span>
+                <span class="pill">TYDP — YDP Dewan Rakyat/Negara (dalam dewan: "Tuan Yang di-Pertua")</span>
+                <span class="pill">YAA — Ketua Hakim Negara</span>
+                <span class="pill">YA — Hakim-hakim Mahkamah Persekutuan/Rayuan/Tinggi & Syariah</span>
+                <span class="pill">YBhg — Penerima darjah kebesaran (cth Tun/Tan Sri/Dato’)</span>
+                <span class="pill">YBrs — Pegawai profesional tanpa gelaran kebesaran</span>
+                <span class="pill">Tuan/Puan — Sapaan umum (cth Pegawai Daerah, Pengetua)</span>
+              </div>
+              <small class="muted" style="display:block;margin-top:8px">Nota ringkas, boleh berbeza mengikut protokol semasa/majlis. Fokus latihan: prinsip asas sapaan.</small>
+            </div>
+          </details>
+        </div>
+      </aside>
+    </main>
+
+    <!-- HASIL / KEPUTUSAN -->
+    <section class="card results" id="results" style="margin-top:16px">
+      <div class="head"><strong>Keputusan & Analitik</strong><span class="muted">ringkasan</span></div>
+      <div class="body">
+        <div class="kpi">
+          <div class="tile"><div class="muted">Skor</div><div style="font-size:1.8rem;font-weight:800" id="rScore">0</div></div>
+          <div class="tile"><div class="muted">Ketepatan</div><div style="font-size:1.8rem;font-weight:800" id="rAcc">0%</div></div>
+          <div class="tile"><div class="muted">Masa</div><div style="font-size:1.8rem;font-weight:800" id="rTime">00:00</div></div>
+        </div>
+        <div class="tile" style="margin-top:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+            <strong>Silap Mengikut Kategori</strong>
+            <div class="stack">
+              <button class="btn" id="downloadCsv">Muat turun CSV</button>
+              <button class="btn" id="printBtn">Cetak</button>
+            </div>
+          </div>
+          <div class="barchart" id="chart"></div>
+        </div>
+        <div class="footer">Tip: Semak bar kategori yang tinggi untuk merancang pengukuhan (contoh, beza YAB vs YB).</div>
+      </div>
+    </section>
+
+    <div class="footer">© Simulator Panggilan Hormat — Dibina untuk latihan protokol dan adab rasmi.
+    </div>
+  </div>
+
+  <!-- CORRECTION SHEET -->
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle">
+    <div class="panel">
+      <div class="ph">
+        <div class="kudos err"><span class="dot"></span><strong id="shTitle">Pembetulan & Penerangan</strong></div>
+        <button class="btn" id="closeSheet" aria-label="Tutup">Tutup</button>
+      </div>
+      <div class="pb">
+        <div id="shMsg" class="muted" style="margin-bottom:8px">—</div>
+        <div id="shExplain" style="font-size:1.02rem"></div>
+        <div class="controls" style="margin-top:16px">
+          <button class="btn primary" id="sheetNext">Faham, teruskan →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+// =============================
+// Data: Senarai Soalan & Opsyen
+// =============================
+const QUESTIONS = [
+  {
+    id:1,
+    tag:"Majlis Negeri",
+    text:"Anda menghadiri majlis perasmian oleh Menteri Besar Selangor. Sapaan paling tepat ketika berucap?",
+    correct:"YAB",
+    options:[
+      {code:"YAB", label:"Yang Amat Berhormat (YAB)"},
+      {code:"YB", label:"Yang Berhormat (YB)"},
+      {code:"YAA", label:"Yang Amat Arif (YAA)"},
+      {code:"YA", label:"Yang Arif (YA)"}
+    ],
+    why:"Menteri Besar ialah Yang Amat Berhormat (YAB). YB lazim untuk Menteri/MP/ADUN; YAA/YA ialah untuk kehakiman."
+  },
+  {
+    id:2,
+    tag:"Persekutuan",
+    text:"Jamuan negara dihadiri Perdana Menteri. Apakah sapaan kehormat pembuka yang tepat?",
+    correct:"YAB",
+    options:[
+      {code:"YAB", label:"Yang Amat Berhormat (YAB)"},
+      {code:"YB", label:"Yang Berhormat (YB)"},
+      {code:"TYT", label:"Tuan Yang Terutama (TYT)"},
+      {code:"YA", label:"Yang Arif (YA)"}
+    ],
+    why:"Perdana Menteri bertaraf YAB. TYT khusus kepada Yang di-Pertua Negeri; YA untuk hakim."
+  },
+  {
+    id:3,
+    tag:"Kementerian",
+    text:"Sesi libat urus bersama Menteri Pendidikan. Bagaimana anda menyapa dengan betul?",
+    correct:"YB",
+    options:[
+      {code:"YB", label:"Yang Berhormat (YB)"},
+      {code:"YAB", label:"Yang Amat Berhormat (YAB)"},
+      {code:"YA", label:"Yang Arif (YA)"},
+      {code:"TYT", label:"Tuan Yang Terutama (TYT)"}
+    ],
+    why:"Menteri Persekutuan lazim disapa YB (contoh: \"YB Menteri Pendidikan\"). YAB hanya untuk PM/TPM/MB/KM."
+  },
+  {
+    id:4,
+    tag:"DUN",
+    text:"Program komuniti bersama seorang Ahli Dewan Undangan Negeri (ADUN). Sapaan tepat?",
+    correct:"YB",
+    options:[
+      {code:"YB", label:"Yang Berhormat (YB)"},
+      {code:"YAB", label:"Yang Amat Berhormat (YAB)"},
+      {code:"YAA", label:"Yang Amat Arif (YAA)"},
+      {code:"YA", label:"Yang Arif (YA)"}
+    ],
+    why:"ADUN ialah YB. YAA/YA untuk hakim; YAB untuk ketua kerajaan."
+  },
+  {
+    id:5,
+    tag:"Parlimen",
+    text:"Wacana Parlimen dihadiri oleh seorang Ahli Parlimen kawasan anda. Sapaan?",
+    correct:"YB",
+    options:[
+      {code:"YB", label:"Yang Berhormat (YB)"},
+      {code:"YAB", label:"Yang Amat Berhormat (YAB)"},
+      {code:"TYT", label:"Tuan Yang Terutama (TYT)"},
+      {code:"YBhg", label:"Yang Berbahagia (YBhg.)"}
+    ],
+    why:"Ahli Parlimen (MP) ialah YB. YBhg untuk individu bergelar (contoh Dato', Tan Sri) dalam konteks bukan jawatan kerajaan."
+  },
+  {
+    id:6,
+    tag:"Dewan Negara",
+    text:"Majlis IPT dihadiri Senator lantikan. Sapaan paling tepat?",
+    correct:"YBSenator",
+    options:[
+      {code:"YBSenator", label:"Yang Berhormat Senator"},
+      {code:"YB", label:"Yang Berhormat (YB)"},
+      {code:"YAB", label:"Yang Amat Berhormat (YAB)"},
+      {code:"YA", label:"Yang Arif (YA)"}
+    ],
+    why:"Senator lazim disapa \"Yang Berhormat Senator\" (YB Senator)."
+  },
+  {
+    id:7,
+    tag:"Kehakiman",
+    text:"Sidang kehakiman bersama Ketua Hakim Negara. Sapaan yang wajar?",
+    correct:"YAA",
+    options:[
+      {code:"YAA", label:"Yang Amat Arif (YAA)"},
+      {code:"YA", label:"Yang Arif (YA)"},
+      {code:"YAB", label:"Yang Amat Berhormat (YAB)"},
+      {code:"YB", label:"Yang Berhormat (YB)"}
+    ],
+    why:"Ketua Hakim Negara disapa Yang Amat Arif (YAA)."
+  },
+  {
+    id:8,
+    tag:"Kehakiman",
+    text:"Seminar undang-undang bersama Hakim Mahkamah Tinggi. Sapaan?",
+    correct:"YA",
+    options:[
+      {code:"YA", label:"Yang Arif (YA)"},
+      {code:"YAA", label:"Yang Amat Arif (YAA)"},
+      {code:"YB", label:"Yang Berhormat (YB)"},
+      {code:"TYT", label:"Tuan Yang Terutama (TYT)"}
+    ],
+    why:"Hakim Mahkamah Tinggi disapa Yang Arif (YA). YAA untuk Ketua Hakim Negara."
+  },
+  {
+    id:9,
+    tag:"Negeri",
+    text:"Istiadat negeri bersama Yang di-Pertua Negeri. Sapaan betul?",
+    correct:"TYT",
+    options:[
+      {code:"TYT", label:"Tuan Yang Terutama (TYT)"},
+      {code:"YAB", label:"Yang Amat Berhormat (YAB)"},
+      {code:"YB", label:"Yang Berhormat (YB)"},
+      {code:"YBhg", label:"Yang Berbahagia (YBhg.)"}
+    ],
+    why:"Yang di-Pertua Negeri (Gabenor) disapa Tuan Yang Terutama (TYT)."
+  },
+  {
+    id:10,
+    tag:"Legislatif",
+    text:"Sesi rasmi Dewan Rakyat bersama Yang di-Pertua Dewan. Sapaan paling tepat?",
+    correct:"TYDP",
+    options:[
+      {code:"TYDP", label:"Tuan Yang di-Pertua"},
+      {code:"TYT", label:"Tuan Yang Terutama (TYT)"},
+      {code:"YB", label:"Yang Berhormat (YB)"},
+      {code:"YAB", label:"Yang Amat Berhormat (YAB)"}
+    ],
+    why:"Dalam dewan, sapaan lazim kepada Speaker ialah \"Tuan Yang di-Pertua\" (TYDP)."
+  },
+  {
+    id:11,
+    tag:"Daerah",
+    text:"Mesyuarat daerah dipengerusikan Pegawai Daerah. Sapaan anda?",
+    correct:"Tuan",
+    options:[
+      {code:"Tuan", label:"Tuan (Pegawai Daerah)"},
+      {code:"YBrs", label:"Yang Berusaha (YBrs.)"},
+      {code:"YBhg", label:"Yang Berbahagia (YBhg.)"},
+      {code:"YB", label:"Yang Berhormat (YB)"}
+    ],
+    why:"Pegawai Daerah sesuai disapa \"Tuan\" (atau Puan). YBrs digunakan pada surat/aturcara rasmi."
+  },
+  {
+    id:12,
+    tag:"Pihak Berkuasa Tempatan",
+    text:"Lawatan rasmi Datuk Bandar (bergelar Datuk). Sapaan yang tepat?",
+    correct:"YBhg",
+    options:[
+      {code:"YBhg", label:"Yang Berbahagia (YBhg.)"},
+      {code:"YB", label:"Yang Berhormat (YB)"},
+      {code:"TYT", label:"Tuan Yang Terutama (TYT)"},
+      {code:"YA", label:"Yang Arif (YA)"}
+    ],
+    why:"Pemegang gelaran Datuk wajar disapa Yang Berbahagia (YBhg.) dalam konteks bukan jawatan politik."
+  },
+  {
+    id:13,
+    tag:"Akademia",
+    text:"Pertemuan akademik dengan Profesor yang bergelar Datuk. Sapaan terbaik?",
+    correct:"YBhg",
+    options:[
+      {code:"YBhg", label:"Yang Berbahagia (YBhg.)"},
+      {code:"YBrs", label:"Yang Berusaha (YBrs.)"},
+      {code:"Tuan", label:"Tuan/Puan Profesor"},
+      {code:"YB", label:"Yang Berhormat (YB)"}
+    ],
+    why:"Individu bergelar Datuk/Tan Sri/Tun lazim disapa YBhg. (dalam konteks bukan jawatan terpilih)."
+  },
+  {
+    id:14,
+    tag:"Sekolah",
+    text:"Mesyuarat sekolah bersama Pengetua. Sapaan pembuka yang sopan dan tepat?",
+    correct:["Tuan","YBrs"], // benarkan dua amalan biasa
+    options:[
+      {code:"Tuan", label:"Tuan/Puan Pengetua"},
+      {code:"YBrs", label:"Yang Berusaha (YBrs.) Pengetua"},
+      {code:"YBhg", label:"Yang Berbahagia (YBhg.)"},
+      {code:"YB", label:"Yang Berhormat (YB)"}
+    ],
+    why:"Dalam majlis sekolah, kedua-dua \"Tuan/Puan Pengetua\" dan \"Yang Berusaha Pengetua\" diamalkan. YBhg khusus bagi yang bergelar."
+  },
+  {
+    id:15,
+    tag:"Jabatan Pendidikan",
+    text:"Taklimat oleh Pengarah Pendidikan Negeri (tiada gelaran kebesaran). Sapaan?",
+    correct:"YBrs",
+    options:[
+      {code:"YBrs", label:"Yang Berusaha (YBrs.)"},
+      {code:"YBhg", label:"Yang Berbahagia (YBhg.)"},
+      {code:"YB", label:"Yang Berhormat (YB)"},
+      {code:"Tuan", label:"Tuan/Puan"}
+    ],
+    why:"Bagi pegawai kanan tanpa gelaran kebesaran, \"Yang Berusaha\" sesuai pada majlis/aturcara rasmi."
+  },
+  {
+    id:16,
+    tag:"Korporat",
+    text:"Majlis korporat bersama CEO bergelar Tan Sri. Sapaan hormat?",
+    correct:"YBhg",
+    options:[
+      {code:"YBhg", label:"Yang Berbahagia (YBhg.)"},
+      {code:"YB", label:"Yang Berhormat (YB)"},
+      {code:"TYT", label:"Tuan Yang Terutama (TYT)"},
+      {code:"YA", label:"Yang Arif (YA)"}
+    ],
+    why:"Tan Sri/Tun/Dato' lazim disapa YBhg. dalam konteks bukan jawatan politik."
+  },
+  {
+    id:17,
+    tag:"Kementerian",
+    text:"Sidang media Timbalan Menteri Kesihatan. Sapaan tepat?",
+    correct:"YB",
+    options:[
+      {code:"YB", label:"Yang Berhormat (YB)"},
+      {code:"YAB", label:"Yang Amat Berhormat (YAB)"},
+      {code:"YBSenator", label:"Yang Berhormat Senator"},
+      {code:"YBhg", label:"Yang Berbahagia (YBhg.)"}
+    ],
+    why:"Timbalan Menteri (yang juga MP/ADUN) lazim disapa YB."
+  },
+  {
+    id:18,
+    tag:"Setiausaha Kerajaan Negeri",
+    text:"Majlis kerajaan negeri bersama Setiausaha Kerajaan Negeri (tiada gelaran kebesaran). Sapaan yang wajar?",
+    correct:"YBrs",
+    options:[
+      {code:"YBrs", label:"Yang Berusaha (YBrs.)"},
+      {code:"YBhg", label:"Yang Berbahagia (YBhg.)"},
+      {code:"YB", label:"Yang Berhormat (YB)"},
+      {code:"Tuan", label:"Tuan/Puan"}
+    ],
+    why:"Jika tanpa gelaran kebesaran, amalan protokol ialah menggunakan YBrs."
+  },
+  {
+    id:19,
+    tag:"Keselamatan",
+    text:"Program keselamatan daerah oleh Ketua Polis Daerah. Sapaan terbaik?",
+    correct:"Tuan",
+    options:[
+      {code:"Tuan", label:"Tuan (Ketua Polis Daerah)"},
+      {code:"YB", label:"Yang Berhormat (YB)"},
+      {code:"YBhg", label:"Yang Berbahagia (YBhg.)"},
+      {code:"YA", label:"Yang Arif (YA)"}
+    ],
+    why:"Tradisi sapaan kepada pegawai polis ialah \"Tuan\" (atau Puan)."
+  },
+  {
+    id:20,
+    tag:"Kehakiman Syariah",
+    text:"Majlis arif syarie yang dihadiri Hakim Mahkamah Syariah. Sapaan tepat?",
+    correct:"YA",
+    options:[
+      {code:"YA", label:"Yang Arif (YA)"},
+      {code:"YAA", label:"Yang Amat Arif (YAA)"},
+      {code:"YB", label:"Yang Berhormat (YB)"},
+      {code:"YBhg", label:"Yang Berbahagia (YBhg.)"}
+    ],
+    why:"Hakim-hakim (termasuk Syariah) disapa Yang Arif (YA); YAA khusus untuk Ketua Hakim Negara."
+  }
+];
+
+// =============================
+// State & Helpers
+// =============================
+let idx = 0; // 0-based index of current question
+let score = 0;
+let answered = []; // {qId, chosen, correct(bool)}
+let mistakes = []; // {qId, chosen, should}
+let wrongByCat = {}; // {code: count}
+let startedAt = Date.now();
+let timerInt = null;
+
+const $ = sel => document.querySelector(sel);
+const $$ = sel => Array.from(document.querySelectorAll(sel));
+
+const fmtTime = (sec) => {
+  const m = Math.floor(sec/60).toString().padStart(2,'0');
+  const s = Math.floor(sec%60).toString().padStart(2,'0');
+  return `${m}:${s}`;
+}
+
+function startTimer(){
+  if(timerInt) clearInterval(timerInt);
+  startedAt = Date.now();
+  timerInt = setInterval(()=>{
+    const t = Math.floor((Date.now()-startedAt)/1000);
+    $('#timer').textContent = fmtTime(t);
+  }, 500);
+}
+
+function resetState(){
+  idx = 0; score = 0; answered = []; mistakes = []; wrongByCat = {};
+  startTimer();
+  $('#results').classList.remove('active');
+  render();
+}
+
+function updateProgress(){
+  const total = QUESTIONS.length;
+  $('#progressLabel').textContent = `${Math.min(idx+1, total)}/${total}`;
+  $('#score').textContent = score;
+  const acc = answered.length ? Math.round((answered.filter(a=>a.correct).length/answered.length)*100) : 0;
+  $('#accLabel').textContent = `${acc}%`;
+  $('#accBar').style.width = `${acc}%`;
+  const pct = Math.round(((idx)/total)*100);
+  $('#bar').style.width = `${pct}%`;
+}
+
+function render(){
+  updateProgress();
+  const q = QUESTIONS[idx];
+  $('#qtitle').textContent = `Soalan ${idx+1}`;
+  $('#qtag').textContent = q.tag;
+  $('#qtext').textContent = q.text;
+  const box = $('#options');
+  box.innerHTML = '';
+  q.options.forEach((op,i)=>{
+    const btn = document.createElement('button');
+    btn.className = 'opt';
+    btn.innerHTML = `<strong>${op.label}</strong>`;
+    btn.addEventListener('click',()=>handleAnswer(i));
+    box.appendChild(btn);
+  });
+  $('#nextBtn').disabled = true;
+}
+
+function isCorrectAnswer(q, code){
+  if(Array.isArray(q.correct)) return q.correct.includes(code);
+  return q.correct === code;
+}
+
+function handleAnswer(i){
+  const q = QUESTIONS[idx];
+  const op = q.options[i];
+  const buttons = $$('#options .opt');
+  buttons.forEach(b=>b.disabled=true);
+  const correct = isCorrectAnswer(q, op.code);
+  answered.push({qId:q.id, chosen:op.code, correct});
+
+  if(correct){
+    score++;
+    buttons[i].classList.add('ok');
+    $('#nextBtn').disabled = false;
+    $('#nextBtn').focus();
+  } else {
+    // mark selection red and show correction sheet
+    buttons[i].classList.add('err');
+    mistakes.push({qId:q.id, chosen:op.code, should: q.correct});
+    wrongByCat[op.code] = (wrongByCat[op.code]||0)+1;
+    showCorrection(q, op);
+  }
+  updateProgress();
+}
+
+function showCorrection(q, chosenOp){
+  const should = Array.isArray(q.correct) ? q.correct.join(' / ') : q.correct;
+  $('#shMsg').innerHTML = `Sapaan yang tepat bagi situasi ini ialah <strong>${expandCode(should)}</strong>.`;
+  const explain = `Anda memilih <em>${chosenOp.label}</em>.
+  <br><br><strong>Kenapa kurang tepat?</strong><br>${q.why}
+  <br><br><strong>Contoh penggunaan:</strong><br>
+  \u201C${expandCode(should)}, terima kasih atas kehadiran...\u201D`;
+  $('#shExplain').innerHTML = explain;
+  $('#sheet').classList.add('active');
+  $('#sheetNext').focus();
+}
+
+function expandCode(code){
+  // support multi
+  if(code.includes(' / ')){
+    return code.split(' / ').map(c=>expandCode(c)).join(' / ');
+  }
+  const map={
+    YAB:'Yang Amat Berhormat (YAB)',
+    YB:'Yang Berhormat (YB)',
+    YBSenator:'Yang Berhormat Senator',
+    TYT:'Tuan Yang Terutama (TYT)',
+    TYDP:'Tuan Yang di-Pertua',
+    YAA:'Yang Amat Arif (YAA)',
+    YA:'Yang Arif (YA)',
+    YBhg:'Yang Berbahagia (YBhg.)',
+    YBrs:'Yang Berusaha (YBrs.)',
+    Tuan:'Tuan/Puan'
+  };
+  return map[code] || code;
+}
+
+function nextQuestion(){
+  if(idx < QUESTIONS.length-1){
+    idx++; render();
+  } else { endQuiz(); }
+}
+
+function endQuiz(){
+  clearInterval(timerInt);
+  // fill results
+  const total = QUESTIONS.length;
+  $('#rScore').textContent = `${score}/${total}`;
+  const acc = Math.round((score/total)*100);
+  $('#rAcc').textContent = `${acc}%`;
+  const t = Math.floor((Date.now()-startedAt)/1000); $('#rTime').textContent = fmtTime(t);
+  // chart
+  renderChart();
+  $('#results').classList.add('active');
+  $('#bar').style.width = '100%';
+  $('#progressLabel').textContent = `${total}/${total}`;
+}
+
+function renderChart(){
+  const container = $('#chart');
+  container.innerHTML='';
+  const allCodes = ['YAB','YB','YBSenator','TYT','TYDP','YAA','YA','YBhg','YBrs','Tuan'];
+  const totalMistakes = Object.values(wrongByCat).reduce((a,b)=>a+b,0) || 0;
+  allCodes.forEach(code=>{
+    const val = wrongByCat[code]||0;
+    const pct = totalMistakes? Math.round((val/totalMistakes)*100):0;
+    const row = document.createElement('div');
+    row.className='row';
+    row.innerHTML = `<div class="muted">${expandCode(code)}</div><div class="meter"><i style="width:${pct}%"></i></div>`;
+    container.appendChild(row);
+  });
+}
+
+function toCSV(){
+  const headers = ['qid','tag','text','chosen','correct','is_correct'];
+  const rows = answered.map(a=>{
+    const q = QUESTIONS.find(x=>x.id===a.qId);
+    const correctCode = Array.isArray(q.correct) ? q.correct.join('|') : q.correct;
+    return [q.id, q.tag, '"'+q.text.replaceAll('"','\"')+'"', a.chosen, correctCode, a.correct];
+  });
+  const csv = [headers.join(','), ...rows.map(r=>r.join(','))].join('\n');
+  return csv;
+}
+
+// =============================
+// Event Wiring
+// =============================
+$('#nextBtn').addEventListener('click', ()=> nextQuestion());
+$('#glossBtn').addEventListener('click', ()=>{
+  const d = $('#glossary');
+  d.open = !d.open;
+});
+$('#closeSheet').addEventListener('click', ()=>{
+  $('#sheet').classList.remove('active');
+  nextQuestion();
+});
+$('#sheetNext').addEventListener('click', ()=>{
+  $('#sheet').classList.remove('active');
+  nextQuestion();
+});
+$('#resetBtn').addEventListener('click', ()=> resetState());
+$('#downloadCsv').addEventListener('click', ()=>{
+  const blob = new Blob([toCSV()],{type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'simulator-panggilan-hormat.csv'; a.click();
+  URL.revokeObjectURL(url);
+});
+$('#printBtn').addEventListener('click', ()=> window.print());
+
+// Keyboard UX: Enter for next; 1-4 choose
+window.addEventListener('keydown', (e)=>{
+  if($('#sheet').classList.contains('active')){
+    if(e.key==='Enter' || e.key===' '){ e.preventDefault(); $('#sheetNext').click(); }
+    return;
+  }
+  const nums = ['1','2','3','4'];
+  if(nums.includes(e.key)){
+    const i = parseInt(e.key,10)-1;
+    const btn = $$('#options .opt')[i];
+    if(btn && !btn.disabled){ btn.click(); }
+  }
+  if(e.key==='Enter'){
+    const nb = $('#nextBtn'); if(!nb.disabled){ nb.click(); }
+  }
+});
+
+// Boot
+resetState();
+</script>
+</body>
+</html>
+    
+  </body>
+  
+</html>
